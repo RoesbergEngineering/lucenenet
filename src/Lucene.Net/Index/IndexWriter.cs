@@ -3,6 +3,7 @@ using J2N.Threading.Atomic;
 using Lucene.Net.Diagnostics;
 using Lucene.Net.Support;
 using Lucene.Net.Support.Threading;
+using Lucene.Net.Util;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -2590,8 +2591,14 @@ namespace Lucene.Net.Index
         private void MaybeMerge(MergeTrigger trigger, int maxNumSegments)
         {
             EnsureOpen(false);
+            Console.Write("1");
             bool newMergesFound = UpdatePendingMerges(trigger, maxNumSegments);
+            Console.Write("2");
+            var tmp = this.config.infoStream;
+            this.config.infoStream = new TextWriterInfoStream(Console.Out);
+            //this.config.infoStream.Message("own", "test");
             mergeScheduler.Merge(this, trigger, newMergesFound);
+            this.config.infoStream = tmp;
         }
 
         private bool UpdatePendingMerges(MergeTrigger trigger, int maxNumSegments)
@@ -6342,14 +6349,20 @@ namespace Lucene.Net.Index
         /// <seealso cref="IndexFileDeleter.DeleteNewFiles(ICollection{string})"/>
         internal void DeleteNewFiles(ICollection<string> files)
         {
+            Console.Write("5");
             UninterruptableMonitor.Enter(this);
+            Console.Write("6");
             try
             {
+            Console.Write("7");
                 deleter.DeleteNewFiles(files);
+            Console.Write("8");
             }
             finally
             {
+            Console.Write("9");
                 UninterruptableMonitor.Exit(this);
+            Console.Write("0");
             }
         }
 
@@ -6438,10 +6451,13 @@ namespace Lucene.Net.Index
         private bool ProcessEvents(ConcurrentQueue<IEvent> queue, bool triggerMerge, bool forcePurge)
         {
             bool processed = false;
+            Console.Write("4");
             while (queue.TryDequeue(out IEvent @event))
             {
                 processed = true;
+                Console.WriteLine(((System.Object)@event).GetType().Name + " before processing");
                 @event.Process(this, triggerMerge, forcePurge);
+                Console.WriteLine(((System.Object)@event).GetType().Name + " after processing");
             }
             return processed;
         }

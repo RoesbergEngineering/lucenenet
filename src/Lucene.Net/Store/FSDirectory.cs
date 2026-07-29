@@ -314,17 +314,20 @@ namespace Lucene.Net.Store
         /// Removes an existing file in the directory. </summary>
         public override void DeleteFile(string name)
         {
+            Console.Write("G");
             EnsureOpen();
+            Console.Write("H");
             string file = Path.Combine(m_directory.FullName, name);
 
-                // LUCENENET specific: We need to explicitly throw when the file has already been deleted,
-                // since FileInfo doesn't do that for us.
-                // (An enhancement carried over from Lucene 8.2.0)
-                if (!File.Exists(file))
-                {
-                    throw new FileNotFoundException("Cannot delete " + file + " because it doesn't exist.");
-                }
+            // LUCENENET specific: We need to explicitly throw when the file has already been deleted,
+            // since FileInfo doesn't do that for us.
+            // (An enhancement carried over from Lucene 8.2.0)
+            if (!File.Exists(file))
+            {
+                throw new FileNotFoundException("Cannot delete " + file + " because it doesn't exist.");
+            }
 
+            Console.Write("I");
             // LUCENENET specific: Do NOT hold m_syncLock while deleting. On a network share (SMB),
             // File.Delete can block for a long time (e.g. waiting for the server to break an
             // oplock/lease on a file this client still has open). Holding m_syncLock here would
@@ -332,18 +335,19 @@ namespace Lucene.Net.Store
             // a single stalled delete, freezing the whole writer. Only the m_staleFiles
             // bookkeeping below needs the lock (see remarks for the m_staleFiles field);
             // upstream Java likewise performs the delete without any directory-wide lock.
-                try
+            try
+            {
+                File.Delete(file);
+                if (File.Exists(file))
                 {
-                    File.Delete(file);
-                    if (File.Exists(file))
-                    {
-                        throw new IOException("Cannot delete " + file);
-                    }
+                    throw new IOException("Cannot delete " + file);
                 }
-                catch (Exception e)
-                {
-                    throw new IOException("Cannot delete " + file, e);
-                }
+            }
+            catch (Exception e)
+            {
+                Console.Write("K");
+                throw new IOException("Cannot delete " + file, e);
+            }
 
             UninterruptableMonitor.Enter(m_syncLock);
             try
@@ -352,8 +356,10 @@ namespace Lucene.Net.Store
             }
             finally
             {
+                Console.Write("L");
                 UninterruptableMonitor.Exit(m_syncLock);
             }
+            Console.Write("M");
         }
 
         /// <summary>

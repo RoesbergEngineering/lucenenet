@@ -662,6 +662,7 @@ namespace Lucene.Net.Index
                 // TestCrash.testCrashAfterReopen can hit this:
 
                 // LUCENENET: Using TryGetValue to eliminate extra lookup
+                    Console.Write("B");
                 bool got = refCounts.TryGetValue(fileName, out RefCount refCount);
                 if (!got || got && refCount.count == 0)
                 {
@@ -669,7 +670,10 @@ namespace Lucene.Net.Index
                     {
                         infoStream.Message("IFD", "delete new file \"" + fileName + "\"");
                     }
+                    Console.Write("C");
                     DeleteFile(fileName);
+                    Console.Write("D");
+
                 }
             }
         }
@@ -678,6 +682,7 @@ namespace Lucene.Net.Index
         {
             if (Debugging.AssertsEnabled) Debugging.Assert(IsLocked);
             EnsureOpen();
+                    Console.Write("E");
             try
             {
                 if (infoStream.IsEnabled("IFD"))
